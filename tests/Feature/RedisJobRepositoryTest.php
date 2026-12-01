@@ -92,6 +92,21 @@ class RedisJobRepositoryTest extends IntegrationTest
 
         $this->assertSame(1, $result);
         $this->assertNull($repository->findFailed(1));
+        $this->assertSame(0, $repository->countRecentlyFailed());
+    }
+
+    public function test_it_deletes_a_failed_job_index_entry_when_the_payload_has_expired()
+    {
+        $repository = $this->app->make(JobRepository::class);
+        $payload = new JobPayload(json_encode(['id' => 1, 'displayName' => 'foo']));
+
+        $repository->failed(new Exception('Failed Job'), 'redis', 'default', $payload);
+
+        $this->app->make('redis')->connection('horizon')->del(1);
+
+        $this->assertSame(1, $repository->deleteFailed(1));
+        $this->assertSame(0, $repository->totalFailed());
+        $this->assertSame(0, $repository->countRecentlyFailed());
     }
 
     public function test_it_will_not_delete_a_job_if_the_job_has_not_failed()

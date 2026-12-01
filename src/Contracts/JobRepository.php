@@ -45,6 +45,16 @@ interface JobRepository
     public function getFailed($afterIndex = null);
 
     /**
+     * Get a chunk of failed job IDs.
+     *
+     * IDs are read from the failed-job index. Jobs whose payload has
+     * already expired are included, unlike {@see getFailed()}.
+     *
+     * @return array<int, string>
+     */
+    public function getFailedIds();
+
+    /**
      * Get a chunk of pending jobs.
      *
      * @param  string|null  $afterIndex

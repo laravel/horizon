@@ -31,22 +31,24 @@ class ForgetFailedCommand extends Command
     public function handle(JobRepository $repository)
     {
         if ($this->option('all')) {
-            $totalFailedCount = $repository->totalFailed();
+            $deleted = 0;
 
             do {
-                $failedJobs = collect($repository->getFailed());
+                $failedIds = $repository->getFailedIds();
 
-                $failedJobs->pluck('id')->each(function ($failedId) use ($repository): void {
+                foreach ($failedIds as $failedId) {
                     $repository->deleteFailed($failedId);
+
+                    $deleted++;
 
                     if ($this->laravel['queue.failer']->forget($failedId)) {
                         $this->components->info('Failed job (id): '.$failedId.' deleted successfully!');
                     }
-                });
-            } while ($repository->totalFailed() !== 0 && $failedJobs->isNotEmpty());
+                }
+            } while ($failedIds !== [] && $repository->totalFailed() !== 0);
 
-            if ($totalFailedCount) {
-                $this->components->info($totalFailedCount.' failed jobs deleted successfully!');
+            if ($deleted !== 0) {
+                $this->components->info($deleted.' failed jobs deleted successfully!');
             } else {
                 $this->components->info('No failed jobs detected.');
             }

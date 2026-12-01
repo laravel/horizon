@@ -144,6 +144,16 @@ class RedisJobRepository implements JobRepository
     }
 
     /**
+     * Get a chunk of failed job IDs.
+     *
+     * @return array<int, string>
+     */
+    public function getFailedIds()
+    {
+        return $this->connection()->zrange('failed_jobs', 0, 49);
+    }
+
+    /**
      * Get a chunk of pending jobs.
      *
      * @param  string|null  $afterIndex
@@ -720,9 +730,14 @@ class RedisJobRepository implements JobRepository
      */
     public function deleteFailed($id)
     {
-        return $this->connection()->zrem('failed_jobs', $id) != 1
-            ? 0
-            : $this->connection()->del($id);
+        if ($this->connection()->zrem('failed_jobs', $id) != 1) {
+            return 0;
+        }
+
+        $this->connection()->zrem('recent_failed_jobs', $id);
+        $this->connection()->del($id);
+
+        return 1;
     }
 
     /**
