@@ -19,6 +19,7 @@ use Throwable;
 
 class MasterSupervisor implements Pausable, Restartable, Terminable
 {
+    use HandlesRedisFailuresDuringTermination;
     use ListensForSignals;
 
     /**
@@ -168,19 +169,19 @@ class MasterSupervisor implements Pausable, Restartable, Terminable
     {
         $this->working = false;
 
-        // First we will terminate all child supervisors so they will gracefully scale
-        // down to zero. We'll also grab the longest expiration times of any of the
-        // active supervisors so we know the maximum amount of time to wait here.
-        $longest = app(SupervisorRepository::class)
-            ->longestActiveTimeout();
+        // If Redis is unavailable, use the local supervisors' timeouts so their
+        // workers still have time to finish processing their current jobs.
+        $longest = $this->withRedisFallback(
+            fn () => app(SupervisorRepository::class)->longestActiveTimeout(),
+            fn () => $this->supervisors->max('options.timeout') ?? 0
+        );
 
         $this->supervisors->each->terminate();
 
         // We will go ahead and remove this master supervisor's record from storage so
         // another master supervisor could get started in its place without waiting
         // for it to really finish terminating all of its underlying supervisors.
-        app(MasterSupervisorRepository::class)
-                    ->forget($this->name);
+        $this->withRedisFallback(fn () => app(MasterSupervisorRepository::class)->forget($this->name));
 
         $startedTerminating = CarbonImmutable::now();
 
@@ -197,7 +198,7 @@ class MasterSupervisor implements Pausable, Restartable, Terminable
         }
 
         if (config('horizon.fast_termination')) {
-            app(CacheFactory::class)->forget('horizon:terminate:wait');
+            $this->withRedisFallback(fn () => app(CacheFactory::class)->store()->forget('horizon:terminate:wait'));
         }
 
         $this->exit($status);

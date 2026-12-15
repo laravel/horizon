@@ -17,6 +17,7 @@ use Throwable;
 
 class Supervisor implements Pausable, Restartable, Terminable
 {
+    use HandlesRedisFailuresDuringTermination;
     use ListensForSignals;
 
     /**
@@ -212,7 +213,7 @@ class Supervisor implements Pausable, Restartable, Terminable
         // We will mark this supervisor as terminating so that any user interface can
         // correctly show the supervisor's status. Then, we will scale the process
         // pools down to zero workers to gracefully terminate them all out here.
-        app(SupervisorRepository::class)->forget($this->name);
+        $this->withRedisFallback(fn () => app(SupervisorRepository::class)->forget($this->name));
 
         $this->processPools->each(function ($pool) {
             $pool->processes()->each(function ($process) {
@@ -237,7 +238,7 @@ class Supervisor implements Pausable, Restartable, Terminable
     protected function shouldWait()
     {
         return ! config('horizon.fast_termination') ||
-            app(CacheFactory::class)->get('horizon:terminate:wait');
+            $this->withRedisFallback(fn () => app(CacheFactory::class)->store()->get('horizon:terminate:wait'), true);
     }
 
     /**

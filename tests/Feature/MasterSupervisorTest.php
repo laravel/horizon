@@ -3,9 +3,11 @@
 namespace Laravel\Horizon\Tests\Feature;
 
 use Exception;
+use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Support\Facades\Redis;
 use Laravel\Horizon\Contracts\HorizonCommandQueue;
 use Laravel\Horizon\Contracts\MasterSupervisorRepository;
+use Laravel\Horizon\Contracts\SupervisorRepository;
 use Laravel\Horizon\MasterSupervisor;
 use Laravel\Horizon\MasterSupervisorCommands\AddSupervisor;
 use Laravel\Horizon\PhpBinary;
@@ -16,6 +18,11 @@ use Laravel\Horizon\Tests\Feature\Fixtures\SupervisorProcessWithFakeRestart;
 use Laravel\Horizon\Tests\IntegrationTest;
 use Laravel\Horizon\WorkerCommandString;
 use Mockery;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Predis\Connection\ConnectionException;
+use Predis\Connection\NodeConnectionInterface;
+use Predis\Connection\Resource\Exception\StreamInitException;
+use RedisException;
 
 class MasterSupervisorTest extends IntegrationTest
 {
@@ -222,6 +229,88 @@ class MasterSupervisorTest extends IntegrationTest
         $master->terminate();
 
         $this->assertTrue($master->exited);
+    }
+
+    #[RequiresPhpExtension('redis')]
+    public function test_master_waits_for_local_supervisors_when_redis_is_unavailable()
+    {
+        $master = new Fakes\MasterSupervisorWithFakeExit;
+
+        $exception = new RedisException('php_network_getaddresses: getaddrinfo for redis failed: Temporary failure in name resolution');
+        $this->mock(SupervisorRepository::class)->shouldReceive('longestActiveTimeout')
+            ->once()->andThrow($exception);
+
+        foreach ([0, 60] as $timeout) {
+            $options = $this->supervisorOptions();
+            $options->timeout = $timeout;
+            $master->supervisors[] = new SupervisorProcess($options, $process = Mockery::mock());
+
+            $process->shouldReceive('signal')->once()->with(SIGTERM);
+            $process->shouldReceive('isRunning')->twice()->andReturn(true, false);
+        }
+
+        $master->terminate();
+
+        $this->assertTrue($master->exited);
+    }
+
+    public function test_master_preserves_the_exit_status_without_supervisors_when_redis_is_unavailable()
+    {
+        if (! class_exists(StreamInitException::class)) {
+            $this->markTestSkipped('Requires Predis with StreamInitException support.');
+        }
+
+        $master = new Fakes\MasterSupervisorWithFakeExit;
+
+        $this->mock(SupervisorRepository::class)->shouldReceive('longestActiveTimeout')
+            ->once()->andThrow(new StreamInitException('Connection refused'));
+
+        $master->terminate(12);
+
+        $this->assertSame(12, $master->exitStatus);
+    }
+
+    public function test_master_exits_if_redis_becomes_unavailable_during_cleanup()
+    {
+        config(['horizon.fast_termination' => true]);
+
+        $master = new Fakes\MasterSupervisorWithFakeExit;
+        $exception = new ConnectionException(Mockery::mock(NodeConnectionInterface::class));
+
+        $this->mock(MasterSupervisorRepository::class)->shouldReceive('forget')
+            ->once()->with($master->name)->andThrow($exception);
+        $this->mock(CacheFactory::class)->shouldReceive('store->forget')
+            ->once()->with('horizon:terminate:wait')->andThrow($exception);
+
+        $master->terminate();
+
+        $this->assertTrue($master->exited);
+    }
+
+    public function test_master_does_not_ignore_unrelated_errors_during_termination()
+    {
+        $master = new Fakes\MasterSupervisorWithFakeExit;
+
+        $this->mock(SupervisorRepository::class)->shouldReceive('longestActiveTimeout')
+            ->once()->andThrow(new Exception('Unexpected error'));
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessageMatches('/Unexpected error/');
+
+        $master->terminate();
+    }
+
+    #[RequiresPhpExtension('redis')]
+    public function test_master_does_not_ignore_redis_command_errors_during_termination()
+    {
+        $master = new Fakes\MasterSupervisorWithFakeExit;
+
+        $this->mock(SupervisorRepository::class)->shouldReceive('longestActiveTimeout')
+            ->once()->andThrow(new RedisException('WRONGTYPE Operation against a key holding the wrong kind of value'));
+
+        $this->expectException(RedisException::class);
+
+        $master->terminate();
     }
 
     protected function supervisorOptions()

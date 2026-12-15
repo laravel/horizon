@@ -4,6 +4,7 @@ namespace Laravel\Horizon\Tests\Feature;
 
 use Carbon\CarbonImmutable;
 use Exception;
+use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
@@ -21,8 +22,12 @@ use Laravel\Horizon\SupervisorOptions;
 use Laravel\Horizon\SystemProcessCounter;
 use Laravel\Horizon\Tests\IntegrationTest;
 use Laravel\Horizon\WorkerCommandString;
+use Laravel\Horizon\WorkerProcess;
 use Mockery;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Predis\Connection\ConnectionException;
+use Predis\Connection\NodeConnectionInterface;
+use RedisException;
 
 class SupervisorTest extends IntegrationTest
 {
@@ -376,6 +381,60 @@ class SupervisorTest extends IntegrationTest
 
         // Assert that the supervisor is removed...
         $this->assertNull(app(SupervisorRepository::class)->find($supervisor->name));
+    }
+
+    public function test_supervisor_terminates_workers_when_redis_is_unavailable()
+    {
+        $supervisor = new Fakes\SupervisorWithFakeExit($this->supervisorOptions());
+        $supervisor->processPools->first()->processes[] = new WorkerProcess($process = Mockery::mock());
+        $exception = new ConnectionException(Mockery::mock(NodeConnectionInterface::class));
+
+        $this->mock(SupervisorRepository::class)->shouldReceive('forget')
+            ->once()->with($supervisor->name)->andThrow($exception);
+
+        $process->shouldReceive('signal')->once()->with(SIGTERM);
+        $process->shouldReceive('isRunning')->once()->andReturn(false);
+
+        $supervisor->terminate();
+
+        $this->assertTrue($supervisor->exited);
+    }
+
+    #[RequiresPhpExtension('redis')]
+    public function test_supervisor_waits_if_the_fast_termination_flag_cannot_be_read()
+    {
+        config(['horizon.fast_termination' => true]);
+
+        $supervisor = new Fakes\SupervisorWithFakeExit($this->supervisorOptions());
+        $supervisor->processPools = collect([$pool = Mockery::mock()]);
+        $pool->shouldReceive('processes')->once()->andReturn(collect());
+        $pool->shouldReceive('runningProcesses')->once()->andReturn(collect());
+
+        $this->mock(CacheFactory::class)->shouldReceive('store->get')
+            ->once()->with('horizon:terminate:wait')->andThrow(new RedisException('Connection refused'));
+
+        $supervisor->terminate();
+
+        $this->assertTrue($supervisor->exited);
+    }
+
+    public function test_supervisor_respects_the_wait_flag_during_fast_termination()
+    {
+        config(['horizon.fast_termination' => true]);
+
+        foreach ([false, true] as $wait) {
+            $supervisor = new Fakes\SupervisorWithFakeExit($this->supervisorOptions());
+            $supervisor->processPools = collect([$pool = Mockery::mock()]);
+            $pool->shouldReceive('processes')->once()->andReturn(collect());
+            $pool->shouldReceive('runningProcesses')->times((int) $wait)->andReturn(collect());
+
+            $this->mock(CacheFactory::class)->shouldReceive('store->get')
+                ->once()->with('horizon:terminate:wait')->andReturn($wait);
+
+            $supervisor->terminate();
+
+            $this->assertTrue($supervisor->exited);
+        }
     }
 
     public function test_supervisor_loop_processes_pending_supervisor_commands()
