@@ -24,7 +24,7 @@ interface SupervisorRepository
      * Get information on a supervisor by name.
      *
      * @param  string  $name
-     * @return array
+     * @return \stdClass|null
      */
     public function find($name);
 

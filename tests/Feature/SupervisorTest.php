@@ -31,8 +31,8 @@ use RedisException;
 
 class SupervisorTest extends IntegrationTest
 {
-    public $phpBinary;
-    public $supervisor;
+    public string $phpBinary;
+    public ?Supervisor $supervisor = null;
 
     protected function setUp(): void
     {
@@ -172,9 +172,7 @@ class SupervisorTest extends IntegrationTest
 
     public function test_exceptions_are_caught_and_handled_during_loop()
     {
-        $exceptions = Mockery::mock(ExceptionHandler::class);
-        $exceptions->shouldReceive('report')->once();
-        $this->app->instance(ExceptionHandler::class, $exceptions);
+        $this->mock(ExceptionHandler::class)->shouldReceive('report')->once();
 
         $this->supervisor = $supervisor = new Fakes\SupervisorThatThrowsException($this->supervisorOptions());
 
@@ -493,9 +491,7 @@ class SupervisorTest extends IntegrationTest
         $this->supervisor = $supervisor = new Supervisor($options);
 
         // Mock the scaler...
-        $autoScaler = Mockery::mock(AutoScaler::class);
-        $autoScaler->shouldReceive('scale')->once()->with($supervisor);
-        $this->app->instance(AutoScaler::class, $autoScaler);
+        $this->mock(AutoScaler::class)->shouldReceive('scale')->once()->with($supervisor);
 
         // Start the supervisor...
         $supervisor->scale(1);
