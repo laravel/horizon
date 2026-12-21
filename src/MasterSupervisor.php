@@ -19,7 +19,7 @@ use Throwable;
 
 class MasterSupervisor implements Pausable, Restartable, Terminable
 {
-    use ListensForSignals;
+    use ListensForSignals, ToleratesRedisFailuresDuringTermination;
 
     /**
      * The environment that was used to provision this master supervisor.
@@ -171,16 +171,19 @@ class MasterSupervisor implements Pausable, Restartable, Terminable
         // First we will terminate all child supervisors so they will gracefully scale
         // down to zero. We'll also grab the longest expiration times of any of the
         // active supervisors so we know the maximum amount of time to wait here.
-        $longest = app(SupervisorRepository::class)
-            ->longestActiveTimeout();
+        $longest = $this->whenRedisUnavailable(
+            fn () => app(SupervisorRepository::class)->longestActiveTimeout(),
+            fn () => $this->longestLocalTimeout()
+        );
 
         $this->supervisors->each->terminate();
 
         // We will go ahead and remove this master supervisor's record from storage so
         // another master supervisor could get started in its place without waiting
         // for it to really finish terminating all of its underlying supervisors.
-        app(MasterSupervisorRepository::class)
-                    ->forget($this->name);
+        $this->whenRedisUnavailable(
+            fn () => app(MasterSupervisorRepository::class)->forget($this->name)
+        );
 
         $startedTerminating = CarbonImmutable::now();
 
@@ -197,10 +200,24 @@ class MasterSupervisor implements Pausable, Restartable, Terminable
         }
 
         if (config('horizon.fast_termination')) {
-            app(CacheFactory::class)->forget('horizon:terminate:wait');
+            $this->whenRedisUnavailable(
+                fn () => app(CacheFactory::class)->forget('horizon:terminate:wait')
+            );
         }
 
         $this->exit($status);
+    }
+
+    /**
+     * Get the longest timeout of the supervisors managed by this master.
+     *
+     * Used when the stored timeouts cannot be read because Redis is unavailable.
+     *
+     * @return int
+     */
+    protected function longestLocalTimeout()
+    {
+        return $this->supervisors->max(fn ($supervisor) => $supervisor->options->timeout) ?: 0;
     }
 
     /**
