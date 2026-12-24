@@ -12,6 +12,21 @@ use Mockery;
 
 class MetricsTest extends IntegrationTest
 {
+    public function test_combined_metrics_keep_independent_queue_and_job_histories()
+    {
+        $metrics = resolve(MetricsRepository::class);
+
+        $metrics->incrementQueue('default', 1);
+        $metrics->incrementJob('first', 2);
+        $metrics->incrementJob('first', 3);
+        $metrics->incrementQueueAndJob('default', 'first', 4);
+
+        $this->assertSame(2, $metrics->throughputForQueue('default'));
+        $this->assertSame(2.5, $metrics->runtimeForQueue('default'));
+        $this->assertSame(3, $metrics->throughputForJob('first'));
+        $this->assertSame(3.0, $metrics->runtimeForJob('first'));
+    }
+
     public function test_total_throughput_is_stored()
     {
         Queue::push(new Jobs\BasicJob);
