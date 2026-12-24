@@ -4,6 +4,7 @@ namespace Laravel\Horizon\Listeners;
 
 use Laravel\Horizon\Contracts\MetricsRepository;
 use Laravel\Horizon\Events\JobDeleted;
+use Laravel\Horizon\Repositories\RedisMetricsRepository;
 use Laravel\Horizon\Stopwatch;
 
 class UpdateJobMetrics
@@ -49,13 +50,16 @@ class UpdateJobMetrics
 
         $time = $this->watch->check($id = $event->payload->id()) ?: 0;
 
-        $this->metrics->incrementQueue(
-            $event->job->getQueue(), $time
-        );
+        $queue = $event->job->getQueue();
+        $job = $event->payload->displayName();
 
-        $this->metrics->incrementJob(
-            $event->payload->displayName(), $time
-        );
+        // Preserve the individual hooks for custom repositories and subclasses.
+        if ($this->metrics::class === RedisMetricsRepository::class) {
+            $this->metrics->incrementQueueAndJob($queue, $job, $time);
+        } else {
+            $this->metrics->incrementQueue($queue, $time);
+            $this->metrics->incrementJob($job, $time);
+        }
 
         $this->watch->forget($id);
     }
