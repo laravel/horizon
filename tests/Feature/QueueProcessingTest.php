@@ -8,9 +8,11 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
 use Laravel\Horizon\Contracts\JobRepository;
+use Laravel\Horizon\Events\JobPending;
 use Laravel\Horizon\Events\JobReserved;
 use Laravel\Horizon\Events\JobsMigrated;
 use Laravel\Horizon\Tests\IntegrationTest;
+use WeakReference;
 
 class QueueProcessingTest extends IntegrationTest
 {
@@ -58,6 +60,37 @@ class QueueProcessingTest extends IntegrationTest
         $id = Queue::push(new Jobs\BasicJob);
         $payload = json_decode(Redis::connection('horizon')->hget($id, 'payload'), true);
         $this->assertEquals(['first', 'second'], $payload['tags']);
+    }
+
+    public function test_a_raw_push_does_not_inherit_tags_from_the_enclosing_push()
+    {
+        Event::listen(JobPending::class, function ($event) {
+            if (! $event->payload->isRetry()) {
+                Queue::pushRaw(json_encode([
+                    'id' => 'retry-id',
+                    'displayName' => 'Retry',
+                    'retry_of' => 'previous',
+                    'tags' => ['retry'],
+                ]));
+            }
+        });
+
+        $id = Queue::push(new Jobs\BasicJob);
+
+        $redis = Redis::connection('horizon');
+        $this->assertSame(['retry'], json_decode($redis->hget('retry-id', 'payload'), true)['tags']);
+        $this->assertSame(['first', 'second'], json_decode($redis->hget($id, 'payload'), true)['tags']);
+    }
+
+    public function test_the_queue_does_not_retain_the_last_pushed_job()
+    {
+        $job = new Jobs\BasicJob;
+        $reference = WeakReference::create($job);
+
+        Queue::push($job);
+        unset($job);
+
+        $this->assertNull($reference->get());
     }
 
     public function test_pending_jobs_are_stored_with_their_type()
