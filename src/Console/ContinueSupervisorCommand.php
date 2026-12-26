@@ -36,7 +36,7 @@ class ContinueSupervisorCommand extends Command
     {
         $processId = optional(collect($supervisors->all())->first(function ($supervisor) {
             return Str::startsWith($supervisor->name, MasterSupervisor::basename())
-                    && Str::endsWith($supervisor->name, $this->argument('name'));
+                    && Str::endsWith(':'.$supervisor->name, ':'.$this->argument('name'));
         }))->pid;
 
         if (is_null($processId)) {
