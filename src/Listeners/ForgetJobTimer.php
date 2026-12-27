@@ -2,6 +2,8 @@
 
 namespace Laravel\Horizon\Listeners;
 
+use Illuminate\Queue\Jobs\RedisJob;
+use Laravel\Horizon\Events\JobReleased;
 use Laravel\Horizon\Stopwatch;
 
 class ForgetJobTimer
@@ -27,11 +29,21 @@ class ForgetJobTimer
     /**
      * Handle the event.
      *
-     * @param  \Illuminate\Queue\Events\JobExceptionOccurred|\Illuminate\Queue\Events\JobFailed  $event
+     * @param  \Illuminate\Queue\Events\JobExceptionOccurred|\Illuminate\Queue\Events\JobFailed|\Laravel\Horizon\Events\JobReleased  $event
      * @return void
      */
     public function handle($event)
     {
-        $this->watch->forget($event->job->getJobId());
+        if ($event instanceof JobReleased) {
+            $this->watch->forget($event->payload->id());
+
+            return;
+        }
+
+        // Match the key used by StartTimingJob for raw Redis payloads.
+        $job = $event->job;
+        $uuid = $job instanceof RedisJob ? $job->uuid() : null;
+
+        $this->watch->forget($uuid ?? $job->getJobId());
     }
 }

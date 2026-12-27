@@ -24,6 +24,7 @@ trait EventMap
         ],
 
         Events\JobReleased::class => [
+            Listeners\ForgetJobTimer::class,
             Listeners\MarkJobAsReleased::class,
         ],
 
