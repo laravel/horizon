@@ -16,9 +16,9 @@ use Laravel\Horizon\Events\JobsMigrated;
 class RedisQueue extends BaseQueue
 {
     /**
-     * The job that last pushed to queue via the "push" method.
+     * The job being passed from push to pushRaw.
      *
-     * @var object|string
+     * @var object|string|null
      */
     protected $lastPushed;
 
@@ -72,7 +72,10 @@ class RedisQueue extends BaseQueue
     #[\Override]
     public function pushRaw($payload, $queue = null, array $options = [])
     {
-        $payload = (new JobPayload($payload))->prepare($this->lastPushed);
+        $job = $this->lastPushed;
+        $this->lastPushed = null;
+
+        $payload = (new JobPayload($payload))->prepare($job);
 
         $this->event($this->getQueue($queue), new JobPending($payload->value));
 
