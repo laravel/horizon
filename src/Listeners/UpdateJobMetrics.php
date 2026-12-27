@@ -53,7 +53,7 @@ class UpdateJobMetrics
         $queue = $event->job->getQueue();
         $job = $event->payload->displayName();
 
-        // Preserve the individual hooks for custom repositories and subclasses.
+        // Preserve the individual hooks for custom repositories and subclasses...
         if ($this->metrics::class === RedisMetricsRepository::class) {
             $this->metrics->incrementQueueAndJob($queue, $job, $time);
         } else {
