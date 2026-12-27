@@ -5,10 +5,9 @@ namespace Laravel\Horizon;
 class LuaScripts
 {
     /**
-     * Update the metrics for a job.
+     * Update one or more metrics for the same completed job.
      *
-     * KEYS[1] - The name of the key being updated
-     * KEYS[2] - The name of the key of the metrics group
+     * KEYS - Pairs of metric hash and measured set keys
      * ARGV[1] - The runtime in milliseconds of the current job
      *
      * @return string
@@ -16,22 +15,21 @@ class LuaScripts
     public static function updateMetrics()
     {
         return <<<'LUA'
-            redis.call('hsetnx', KEYS[1], 'throughput', 0)
-            
-            redis.call('sadd', KEYS[2], KEYS[1])
-            
-            local hash = redis.call('hmget', KEYS[1], 'throughput', 'runtime')
+            local elapsed = tonumber(ARGV[1])
 
-            local throughput = hash[1] + 1
-            local runtime = 0
+            for i = 1, #KEYS, 2 do
+                local key = KEYS[i]
+                local hash = redis.call('hmget', key, 'throughput', 'runtime')
+                local count = hash[1] or 0
+                local runtime = elapsed
 
-            if hash[2] then
-                runtime = ((hash[1] * tonumber(hash[2])) + tonumber(ARGV[1])) / throughput
-            else
-                runtime = tonumber(ARGV[1])
+                if hash[2] then
+                    runtime = ((count * tonumber(hash[2])) + elapsed) / (count + 1)
+                end
+
+                redis.call('sadd', KEYS[i + 1], key)
+                redis.call('hmset', key, 'throughput', count + 1, 'runtime', runtime)
             end
-
-            redis.call('hmset', KEYS[1], 'throughput', throughput, 'runtime', runtime)
 LUA;
     }
 

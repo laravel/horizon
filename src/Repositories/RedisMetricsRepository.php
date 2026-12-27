@@ -184,6 +184,22 @@ class RedisMetricsRepository implements MetricsRepository
     }
 
     /**
+     * Increment both metrics for a completed job in one round trip.
+     *
+     * @param  string  $queue
+     * @param  string  $job
+     * @param  float  $runtime
+     * @return void
+     */
+    public function incrementQueueAndJob($queue, $job, $runtime)
+    {
+        $this->connection()->eval(LuaScripts::updateMetrics(), 4,
+            'queue:'.$queue, 'measured_queues', 'job:'.$job, 'measured_jobs',
+            str_replace(',', '.', (string) $runtime)
+        );
+    }
+
+    /**
      * Increment the metrics information for a job.
      *
      * @param  string  $job
