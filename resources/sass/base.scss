@@ -344,7 +344,7 @@ button {
         }
 
         td:first-child > a {
-            color: $title-link-color;
+            color: $body-color;
             font-weight: 500;
         }
 
@@ -497,8 +497,14 @@ button {
     }
 
     // iOS zooms in on focused inputs with text smaller than 16px...
-    @include below(md) {
-        font-size: 1rem;
+    @supports (-webkit-touch-callout: none) {
+        @include below(md) {
+            font-size: 1rem;
+
+            &::placeholder {
+                font-size: $font-size-base;
+            }
+        }
     }
 }
 
@@ -660,6 +666,16 @@ button {
     background: $badge-danger-bg;
     border-color: $badge-danger-border;
     color: $badge-danger-color;
+}
+
+.text-link {
+    text-decoration: underline;
+    text-decoration-color: $icon-color;
+    text-underline-offset: 0.2em;
+
+    &:hover {
+        text-decoration-color: currentColor;
+    }
 }
 
 .control-action {

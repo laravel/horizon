@@ -167,7 +167,7 @@
             <tbody>
             <tr v-if="hasNewEntries && !this.$root.autoLoadsNewEntries" key="newEntries" class="dontanimate">
                 <td colspan="100" class="text-center card-bg-secondary py-2">
-                    <small><a href="#" v-on:click.prevent="loadNewEntries" v-if="!loadingNewEntries">Load New Entries</a></small>
+                    <small><a href="#" class="text-link" v-on:click.prevent="loadNewEntries" v-if="!loadingNewEntries">Load new entries</a></small>
 
                     <small v-if="loadingNewEntries">Loading...</small>
                 </td>

@@ -143,7 +143,7 @@
                 <div class="row mb-2" v-if="job.payload.retry_of">
                     <div class="col-md-2 text-muted">Retry of ID</div>
                     <div class="col">
-                         <a :href="Horizon.basePath + '/failed/' + job.payload.retry_of">
+                         <a class="text-link" :href="Horizon.basePath + '/failed/' + job.payload.retry_of">
                             {{ job.payload.retry_of }}
                         </a>
                     </div>
@@ -155,7 +155,7 @@
                 <div class="row mb-2" v-if="prettyPrintJob(job.payload.data).batchId">
                     <div class="col-md-2 text-muted">Batch</div>
                     <div class="col">
-                        <router-link :to="{ name: 'batches-preview', params: { batchId: prettyPrintJob(job.payload.data).batchId }}">
+                        <router-link class="text-link" :to="{ name: 'batches-preview', params: { batchId: prettyPrintJob(job.payload.data).batchId }}">
                             {{ prettyPrintJob(job.payload.data).batchId }}
                         </router-link>
                     </div>
@@ -235,7 +235,7 @@
                     </td>
 
                     <td class="table-fit">
-                        <a v-if="retry.status == 'failed'" :href="Horizon.basePath + '/failed/'+retry.id">
+                        <a class="text-link" v-if="retry.status == 'failed'" :href="Horizon.basePath + '/failed/'+retry.id">
                             {{ retry.id }}
                         </a>
                         <span v-else>{{ retry.id }}</span>

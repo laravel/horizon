@@ -247,7 +247,7 @@
                 <tbody>
                 <tr v-if="hasNewEntries && !this.$root.autoLoadsNewEntries" key="newEntries" class="dontanimate">
                     <td colspan="100" class="text-center card-bg-secondary py-2">
-                        <small><a href="#" v-on:click.prevent="loadNewEntries" v-if="!loadingNewEntries">Load New Entries</a></small>
+                        <small><a href="#" class="text-link" v-on:click.prevent="loadNewEntries" v-if="!loadingNewEntries">Load new entries</a></small>
 
                         <small v-if="loadingNewEntries">Loading...</small>
                     </td>
@@ -270,7 +270,7 @@
 
                             <small class="text-muted" v-if="isRetry(job)">
                                 Retry of
-                                <router-link :title="job.name" :to="{ name: 'failed-jobs-preview', params: { jobId: job.payload.retry_of }}">
+                                <router-link class="text-link" :title="job.name" :to="{ name: 'failed-jobs-preview', params: { jobId: job.payload.retry_of }}">
                                     {{ job.payload.retry_of.split('-')[0] }}
                                 </router-link>
                             </small>
