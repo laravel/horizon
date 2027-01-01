@@ -1,7 +1,7 @@
 <script type="text/ecmascript-6">
     import Chart from 'chart.js';
 
-    Chart.defaults.global.defaultFontFamily = 'Inter, sans-serif';
+    Chart.defaults.global.defaultFontFamily = getComputedStyle(document.body).fontFamily;
 
     export default {
         props: ['data'],

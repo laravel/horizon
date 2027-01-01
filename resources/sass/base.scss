@@ -10,6 +10,7 @@ $topbar-height: 3.5rem;
 }
 
 body {
+    font-feature-settings: 'ss06', 'ss07';
     -webkit-font-smoothing: antialiased;
 
     &:has(.sidebar.open) {
@@ -17,6 +18,17 @@ body {
             overflow: hidden;
         }
     }
+}
+
+button,
+input {
+    font-feature-settings: inherit;
+}
+
+code,
+pre,
+.code-bg {
+    font-feature-settings: normal;
 }
 
 [v-cloak] {
@@ -51,7 +63,7 @@ svg.icon {
         min-width: 0;
         margin-right: auto;
         color: $body-color;
-        font-size: 0.9375rem;
+        font-size: 0.875rem;
         font-weight: 500;
         text-decoration: none;
 
@@ -214,7 +226,7 @@ button {
         h2,
         h5 {
             margin: 0;
-            font-size: 0.875rem;
+            font-size: $font-size-base;
             overflow-wrap: anywhere;
         }
 
@@ -301,7 +313,7 @@ button {
             border-top: 0;
             border-bottom: 0;
             color: $text-muted;
-            font-size: 0.8125rem;
+            font-size: $small-font-size;
             font-weight: 400;
             white-space: nowrap;
         }
@@ -374,7 +386,7 @@ button {
             }
 
             td:first-child {
-                font-size: 0.8125rem;
+                font-size: $small-font-size;
             }
         }
     }
@@ -411,7 +423,7 @@ button {
                 width: auto;
                 padding: 0;
                 border: 0;
-                font-size: 0.8125rem;
+                font-size: $small-font-size;
                 text-align: left;
                 overflow-wrap: anywhere;
 
@@ -430,7 +442,7 @@ button {
                 &.table-main {
                     flex: 1 0 100%;
                     order: -1;
-                    font-size: 0.875rem;
+                    font-size: $font-size-base;
                 }
             }
         }
@@ -458,24 +470,20 @@ button {
 
     .stat-label {
         color: $text-muted;
-        font-size: 0.8125rem;
+        font-size: $small-font-size;
     }
 
     .stat-value {
         margin: 0.25rem 0 0;
-        font-size: 1.25rem;
+        font-size: 1.125rem;
         font-weight: 500;
         font-variant-numeric: tabular-nums;
         overflow-wrap: anywhere;
-
-        @include below(md) {
-            font-size: 1.125rem;
-        }
     }
 }
 
 .form-control {
-    font-size: 0.875rem;
+    font-size: $font-size-base;
 
     &:focus {
         border-color: $primary;
@@ -533,7 +541,7 @@ button {
 
 .btn-sm {
     min-height: 1.75rem;
-    font-size: 0.8125rem;
+    font-size: $small-font-size;
 }
 
 .btn-primary,
@@ -811,7 +819,7 @@ button {
         flex-wrap: wrap;
 
         .batch-progress-bar {
-            flex-basis: 100%;
+            width: 100%;
             height: 0.5rem;
         }
     }
@@ -848,7 +856,8 @@ button {
 
 .batch-progress-bar {
     display: flex;
-    flex: 0 0 7rem;
+    flex: none;
+    width: 7rem;
     height: 0.375rem;
     overflow: hidden;
     border-radius: 1rem;
