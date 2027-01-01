@@ -10,23 +10,15 @@
                 Delayed
             </small>
 
-            <br>
-
-            <small class="text-muted">
-                Queue: {{job.queue}}
-
-                <span v-if="job.payload.tags.length">
-                    | Tags: {{ job.payload.tags && job.payload.tags.length ? job.payload.tags.slice(0,3).join(', ') : '' }}<span class="text-secondary" v-if="job.payload.tags.length > 3"> +{{ job.payload.tags.length - 3 }} more</span>
-                </span>
-            </small>
+            <job-meta :job="job"></job-meta>
         </td>
 
         <td data-label="Queued" class="table-fit text-muted">
-            {{ readableTimestamp(job.payload.pushedAt) }}
+            <time-ago :timestamp="job.payload.pushedAt"></time-ago>
         </td>
 
         <td data-label="Completed" v-if="$parent.type == 'jobs'" class="table-fit text-muted">
-            {{ job.completed_at ? readableTimestamp(job.completed_at) : '-' }}
+            <time-ago :timestamp="job.completed_at"></time-ago>
         </td>
 
         <td data-label="Runtime" v-if="$parent.type == 'jobs'" class="table-fit text-muted">
@@ -34,7 +26,7 @@
         </td>
 
         <td data-label="Failed" v-if="$parent.type == 'failed'" class="table-fit text-muted">
-            {{ readableTimestamp(job.failed_at) }}
+            <time-ago :timestamp="job.failed_at"></time-ago>
         </td>
     </tr>
 </template>
@@ -42,8 +34,13 @@
 <script type="text/ecmascript-6">
     import phpunserialize from 'phpunserialize'
     import moment from 'moment-timezone';
+    import JobMeta from '@/components/JobMeta.vue';
 
     export default {
+        components: {
+            JobMeta,
+        },
+
         props: {
             job: {
                 type: Object,

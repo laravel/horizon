@@ -242,7 +242,7 @@
                     </td>
 
                     <td data-label="Retried" class="text-end table-fit text-muted">
-                        {{readableTimestamp(retry.retried_at)}}
+                        <time-ago :timestamp="retry.retried_at"></time-ago>
                     </td>
                 </tr>
                 </tbody>

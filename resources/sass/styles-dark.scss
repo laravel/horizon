@@ -14,6 +14,7 @@ $link-hover-decoration: underline;
 
 $brand: #8b5cf6;
 $primary: $cloud-dark-9;
+$primary-hover: darken($primary, 5%);
 $secondary: $slate-dark-9;
 $success: $jade-dark-9;
 $info: $cyan-dark-9;
@@ -32,6 +33,7 @@ $border-radius-lg: 8px;
 
 $link-color: $cloud-dark-11;
 $link-hover-color: $cloud-dark-12;
+$title-link-color: $link-color;
 
 $hover-bg: $slate-dark-3;
 $icon-color: $slate-dark-9;

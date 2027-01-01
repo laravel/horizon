@@ -1,5 +1,13 @@
 <script type="text/ecmascript-6">
+    import BatchProgress from '@/components/BatchProgress.vue';
+    import BatchStatus from '@/components/BatchStatus.vue';
+
     export default {
+        components: {
+            BatchProgress,
+            BatchStatus,
+        },
+
         /**
          * The component's data.
          */
@@ -68,7 +76,10 @@
         <div class="card overflow-hidden">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <h2 class="h6 m-0" v-if="!ready">Batch Preview</h2>
-                <h2 class="h6 m-0" v-if="ready">{{batch.name || batch.id}}</h2>
+                <h2 class="h6 m-0" v-if="ready">
+                    {{batch.name || batch.id}}
+                    <batch-status class="ms-1" :batch="batch"></batch-status>
+                </h2>
 
                 <button class="btn btn-primary" v-if="failedJobs.length > 0" v-on:click.prevent="retry(batch.id)">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" class="icon" fill="currentColor" :class="{spin: retrying}">
@@ -88,20 +99,12 @@
             </div>
 
             <div class="card-body card-bg-secondary" v-if="ready">
+                <batch-progress class="mb-4" :batch="batch" legend></batch-progress>
+
                 <div class="row mb-2">
                     <div class="col-md-2 text-muted">ID</div>
                     <div class="col">
                         {{batch.id}}
-
-                        <small class="ms-1 badge badge-danger" v-if="batch.failedJobs > 0 && batch.totalJobs - batch.pendingJobs < batch.totalJobs">
-                            Failures
-                        </small>
-                        <small class="ms-1 badge badge-success" v-if="batch.totalJobs - batch.pendingJobs == batch.totalJobs">
-                            Finished
-                        </small>
-                        <small class="ms-1 badge badge-secondary" v-if="batch.pendingJobs > 0 && !batch.failedJobs">
-                            Pending
-                        </small>
                     </div>
                 </div>
                 <div class="row mb-2" v-if="batch.name">
@@ -128,21 +131,9 @@
                     <div class="col-md-2 text-muted">Cancelled</div>
                     <div class="col">{{ formatDateIso(batch.cancelledAt).format('YYYY-MM-DD HH:mm:ss') }}</div>
                 </div>
-                <div class="row mb-2">
+                <div class="row">
                     <div class="col-md-2 text-muted">Total Jobs</div>
                     <div class="col">{{batch.totalJobs}}</div>
-                </div>
-                <div class="row mb-2">
-                    <div class="col-md-2 text-muted">Pending Jobs</div>
-                    <div class="col">{{batch.pendingJobs}}</div>
-                </div>
-                <div class="row mb-2">
-                    <div class="col-md-2 text-muted">Failed Jobs</div>
-                    <div class="col">{{batch.failedJobs}}</div>
-                </div>
-                <div class="row">
-                    <div class="col-md-2 text-muted">Processed Jobs<br><small>(Including Failed)</small></div>
-                    <div class="col">{{ (batch.processedJobs) }} ({{batch.progress}}%)</div>
                 </div>
             </div>
         </div>
@@ -175,7 +166,7 @@
                     </td>
 
                     <td data-label="Failed" class="text-end text-muted table-fit">
-                        {{ readableTimestamp(failedJob.failed_at) }}
+                        <time-ago :timestamp="failedJob.failed_at"></time-ago>
                     </td>
                 </tr>
                 </tbody>

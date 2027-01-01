@@ -1,5 +1,11 @@
 <script type="text/ecmascript-6">
+    import JobMeta from '@/components/JobMeta.vue';
+
     export default {
+        components: {
+            JobMeta,
+        },
+
         /**
          * The component's data.
          */
@@ -257,21 +263,18 @@
                             Retried
                         </small>
 
-                        <br>
+                        <job-meta :job="job" :max-tags="Infinity">
+                            <small class="text-muted">
+                                {{ job.payload.attempts }} {{ job.payload.attempts == 1 ? 'attempt' : 'attempts' }}
+                            </small>
 
-                        <small class="text-muted">
-                            Queue: {{job.queue}}
-                            | Attempts: {{ job.payload.attempts }}
-                            <span v-if="isRetry(job)">
-                            | Retry of
-                            <router-link :title="job.name" :to="{ name: 'failed-jobs-preview', params: { jobId: job.payload.retry_of }}">
-                                {{ job.payload.retry_of.split('-')[0] }}
-                            </router-link>
-                            </span>
-                            <span v-if="job.payload.tags && job.payload.tags.length" class="text-break">
-                            | Tags: {{ job.payload.tags && job.payload.tags.length ? job.payload.tags.join(', ') : '' }}
-                            </span>
-                        </small>
+                            <small class="text-muted" v-if="isRetry(job)">
+                                Retry of
+                                <router-link :title="job.name" :to="{ name: 'failed-jobs-preview', params: { jobId: job.payload.retry_of }}">
+                                    {{ job.payload.retry_of.split('-')[0] }}
+                                </router-link>
+                            </small>
+                        </job-meta>
                     </td>
 
                     <td data-label="Runtime" class="table-fit text-muted text-end">
@@ -279,10 +282,10 @@
                     </td>
 
                     <td data-label="Failed" class="table-fit text-muted">
-                        {{ readableTimestamp(job.failed_at) }}
+                        <time-ago :timestamp="job.failed_at"></time-ago>
                     </td>
 
-                    <td class="text-end table-fit">
+                    <td class="text-end table-fit ms-auto">
                         <a href="#" title="Retry Job" @click.prevent="retry(job.id)" v-if="!hasCompleted(job)">
                             <svg class="fill-primary" viewBox="0 0 20 20" style="width: 1.25rem; height: 1.25rem;" :class="{spin: isRetrying(job.id)}">
                                 <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.433a.75.75 0 000-1.5H3.989a.75.75 0 00-.75.75v4.242a.75.75 0 001.5 0v-2.43l.31.31a7 7 0 0011.712-3.138.75.75 0 00-1.449-.39zm1.23-3.723a.75.75 0 00.219-.53V2.929a.75.75 0 00-1.5 0V5.36l-.31-.31A7 7 0 003.239 8.188a.75.75 0 101.448.389A5.5 5.5 0 0113.89 6.11l.311.31h-2.432a.75.75 0 000 1.5h4.243a.75.75 0 00.53-.219z" clip-rule="evenodd" />

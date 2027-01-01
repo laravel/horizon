@@ -11,23 +11,15 @@
                 Delayed
             </small>
 
-            <br>
-
-            <small class="text-muted">
-                Queue: {{job.queue}}
-
-                <span v-if="job.payload.tags && job.payload.tags.length" class="text-break">
-                    | Tags: {{ job.payload.tags && job.payload.tags.length ? job.payload.tags.slice(0,3).join(', ') : '' }}<span class="text-secondary" v-if="job.payload.tags.length > 3"> +{{ job.payload.tags.length - 3 }} more</span>
-                </span>
-            </small>
+            <job-meta :job="job"></job-meta>
         </td>
 
         <td data-label="Queued" class="table-fit text-muted">
-            {{ readableTimestamp(job.payload.pushedAt) }}
+            <time-ago :timestamp="job.payload.pushedAt"></time-ago>
         </td>
 
         <td data-label="Completed" v-if="$route.params.type=='completed' || $route.params.type=='silenced'" class="table-fit text-muted">
-            {{ readableTimestamp(job.completed_at) }}
+            <time-ago :timestamp="job.completed_at"></time-ago>
         </td>
 
         <td data-label="Runtime" v-if="$route.params.type=='completed' || $route.params.type=='silenced'" class="table-fit text-end text-muted">
@@ -39,8 +31,13 @@
 <script type="text/ecmascript-6">
     import phpunserialize from 'phpunserialize'
     import moment from 'moment-timezone';
+    import JobMeta from '@/components/JobMeta.vue';
 
     export default {
+        components: {
+            JobMeta,
+        },
+
         props: {
             job: {
                 type: Object,

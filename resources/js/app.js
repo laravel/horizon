@@ -8,6 +8,7 @@ import Routes from './routes';
 import Alert from './components/Alert.vue';
 import SchemeToggler from './components/SchemeToggler.vue';
 import Poll from './components/Poll.vue';
+import TimeAgo from './components/TimeAgo.vue';
 
 const LOCALSTORAGE_AUTOLOAD_KEY = 'horizonAutoLoadsNewEntries';
 
@@ -58,6 +59,7 @@ app.component('vue-json-pretty', VueJsonPretty);
 app.component('alert', Alert);
 app.component('scheme-toggler', SchemeToggler);
 app.component('poll', Poll);
+app.component('time-ago', TimeAgo);
 
 app.mixin(Base);
 

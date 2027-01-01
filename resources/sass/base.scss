@@ -327,6 +327,11 @@ button {
             }
         }
 
+        td:first-child > a {
+            color: $title-link-color;
+            font-weight: 500;
+        }
+
         th.table-fit,
         td.table-fit {
             width: 1%;
@@ -550,8 +555,8 @@ button {
     }
 
     &:hover {
-        background-color: darken($primary, 5%);
-        border-color: darken($primary, 5%);
+        background-color: $primary-hover;
+        border-color: $primary-hover;
     }
 }
 
@@ -609,6 +614,10 @@ button {
     border-radius: 4px;
     color: $badge-secondary-color;
     line-height: 1.2;
+}
+
+.badge-outline {
+    background: none;
 }
 
 .badge-success {
@@ -754,4 +763,100 @@ button {
 
 .status-inactive::before {
     background: $danger;
+}
+
+.job-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.375rem;
+    margin-top: 0.375rem;
+
+    .badge {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        text-align: left;
+        white-space: normal;
+    }
+
+    svg {
+        width: 0.75rem;
+        height: 0.75rem;
+        margin: -0.125rem 0.125rem 0 0;
+    }
+
+    small {
+        margin-left: 0.25rem;
+    }
+}
+
+.batch-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem 0.5rem;
+
+    .completed {
+        --segment: #{$success};
+    }
+
+    .failed {
+        --segment: #{$danger};
+    }
+
+    .pending {
+        --segment: #{$border-color};
+    }
+
+    &:has(ul) {
+        flex-wrap: wrap;
+
+        .batch-progress-bar {
+            flex-basis: 100%;
+            height: 0.5rem;
+        }
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.25rem;
+        margin: 0;
+        padding: 0;
+        color: $text-muted;
+        list-style: none;
+    }
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+
+        &::before {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background: var(--segment);
+            content: '';
+        }
+    }
+
+    strong {
+        color: $body-color;
+        font-weight: 500;
+    }
+}
+
+.batch-progress-bar {
+    display: flex;
+    flex: 0 0 7rem;
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: $border-color;
+
+    > * {
+        flex: 0 0 0;
+        background: var(--segment);
+        transition: flex-grow 0.3s ease;
+    }
 }

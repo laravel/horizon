@@ -1,5 +1,13 @@
 <script type="text/ecmascript-6">
+    import BatchProgress from '@/components/BatchProgress.vue';
+    import BatchStatus from '@/components/BatchStatus.vue';
+
     export default {
+        components: {
+            BatchProgress,
+            BatchStatus,
+        },
+
         /**
          * The component's data.
          */
@@ -210,7 +218,7 @@
                     <th>Batch</th>
                     <th>Status</th>
                     <th class="text-end">Size</th>
-                    <th class="text-end">Completion</th>
+                    <th>Completion</th>
                     <th class="text-end">Created</th>
                 </tr>
                 </thead>
@@ -231,24 +239,15 @@
                         </router-link>
                     </td>
                     <td>
-                        <small class="badge badge-danger" v-if="!batch.cancelledAt && batch.failedJobs > 0 && batch.totalJobs - batch.pendingJobs < batch.totalJobs">
-                            Failures
-                        </small>
-                        <small class="badge badge-success" v-if="!batch.cancelledAt && batch.totalJobs - batch.pendingJobs == batch.totalJobs">
-                            Finished
-                        </small>
-                        <small class="badge badge-secondary" v-if="!batch.cancelledAt && batch.pendingJobs > 0 && !batch.failedJobs">
-                            Pending
-                        </small>
-                        <small class="badge badge-warning" v-if="batch.cancelledAt">
-                            Cancelled
-                        </small>
+                        <batch-status :batch="batch"></batch-status>
                     </td>
                     <td data-label="Size" class="text-end text-muted">{{ batch.totalJobs }}</td>
-                    <td data-label="Completion" class="text-end text-muted">{{ batch.progress }}%</td>
+                    <td class="table-fit text-muted">
+                        <batch-progress :batch="batch"></batch-progress>
+                    </td>
 
                     <td data-label="Created" class="text-end table-fit text-muted">
-                        {{ formatDateIso(batch.createdAt).format("YYYY-MM-DD HH:mm:ss") }}
+                        <time-ago :timestamp="formatDateIso(batch.createdAt).unix()"></time-ago>
                     </td>
                 </tr>
                 </tbody>
