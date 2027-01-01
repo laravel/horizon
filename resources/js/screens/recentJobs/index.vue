@@ -174,7 +174,7 @@
                 <span v-else>There aren't any jobs.</span>
             </div>
 
-            <table v-if="ready && jobs.length > 0" class="table table-hover mb-0">
+            <table v-if="ready && jobs.length > 0" class="table table-hover table-stack mb-0">
                 <thead>
                     <tr>
                         <th>Job</th>
@@ -188,7 +188,7 @@
                 <tbody>
                     <tr v-if="hasNewEntries && !this.$root.autoLoadsNewEntries" key="newEntries" class="dontanimate">
                         <td colspan="100" class="text-center card-bg-secondary py-1">
-                            <small><a href="#" v-on:click.prevent="loadNewEntries" v-if="!loadingNewEntries">Load New Entries</a></small>
+                            <small><a href="#" class="text-link" v-on:click.prevent="loadNewEntries" v-if="!loadingNewEntries">Load new entries</a></small>
 
                             <small v-if="loadingNewEntries">Loading...</small>
                         </td>

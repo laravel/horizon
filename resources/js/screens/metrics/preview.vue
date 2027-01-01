@@ -57,7 +57,7 @@
             prepareData(data) {
                 return Object.values(this.groupBy(data.map(value => ({
                     ...value,
-                    time: this.formatDate(value.time).format("MMM-D hh:mmA"),
+                    time: this.formatDate(value.time).format("MMM D, h:mm A"),
                 })), 'time')).map(value => value.reduce((sum, value) => ({
                     runtime: parseFloat(sum.runtime) + parseFloat(value.runtime),
                     throughput: parseInt(sum.throughput) + parseInt(value.throughput),
@@ -77,11 +77,12 @@
                             label: label,
                             data: data.map(entry => entry[attribute]),
                             lineTension: 0,
-                            backgroundColor: 'transparent',
-                            pointBackgroundColor: '#fff',
-                            pointBorderColor: '#7746ec',
-                            borderColor: '#7746ec',
+                            backgroundColor: 'rgba(0, 106, 255, 0.08)',
+                            borderColor: '#006aff',
                             borderWidth: 2,
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            pointHoverBackgroundColor: '#006aff',
                         },
                     ],
                 };

@@ -1,5 +1,13 @@
 <script type="text/ecmascript-6">
+    import BatchProgress from '@/components/BatchProgress.vue';
+    import BatchStatus from '@/components/BatchStatus.vue';
+
     export default {
+        components: {
+            BatchProgress,
+            BatchStatus,
+        },
+
         /**
          * The component's data.
          */
@@ -204,13 +212,13 @@
                 <span>There aren't any batches.</span>
             </div>
 
-            <table v-if="ready && batches.length > 0" class="table table-hover mb-0">
+            <table v-if="ready && batches.length > 0" class="table table-hover table-stack mb-0">
                 <thead>
                 <tr>
                     <th>Batch</th>
                     <th>Status</th>
                     <th class="text-end">Size</th>
-                    <th class="text-end">Completion</th>
+                    <th>Completion</th>
                     <th class="text-end">Created</th>
                 </tr>
                 </thead>
@@ -218,37 +226,28 @@
                 <tbody>
                 <tr v-if="hasNewEntries && !this.$root.autoLoadsNewEntries" key="newEntries" class="dontanimate">
                     <td colspan="100" class="text-center card-bg-secondary py-2">
-                        <small><a href="#" v-on:click.prevent="loadNewEntries" v-if="!loadingNewEntries">Load New Entries</a></small>
+                        <small><a href="#" class="text-link" v-on:click.prevent="loadNewEntries" v-if="!loadingNewEntries">Load new entries</a></small>
 
                         <small v-if="loadingNewEntries">Loading...</small>
                     </td>
                 </tr>
 
                 <tr v-for="batch in batches" :key="batch.id">
-                    <td>
+                    <td class="table-main">
                         <router-link :title="batch.id" :to="{ name: 'batches-preview', params: { batchId: batch.id }}">
                             {{ batch.name || batch.id }}
                         </router-link>
                     </td>
                     <td>
-                        <small class="badge badge-danger badge-sm" v-if="!batch.cancelledAt && batch.failedJobs > 0 && batch.totalJobs - batch.pendingJobs < batch.totalJobs">
-                            Failures
-                        </small>
-                        <small class="badge badge-success badge-sm" v-if="!batch.cancelledAt && batch.totalJobs - batch.pendingJobs == batch.totalJobs">
-                            Finished
-                        </small>
-                        <small class="badge badge-secondary badge-sm" v-if="!batch.cancelledAt && batch.pendingJobs > 0 && !batch.failedJobs">
-                            Pending
-                        </small>
-                        <small class="badge badge-warning badge-sm" v-if="batch.cancelledAt">
-                            Cancelled
-                        </small>
+                        <batch-status :batch="batch"></batch-status>
                     </td>
-                    <td class="text-end text-muted">{{ batch.totalJobs }}</td>
-                    <td class="text-end text-muted">{{ batch.progress }}%</td>
+                    <td data-label="Size" class="text-end text-muted">{{ batch.totalJobs }}</td>
+                    <td class="table-fit text-muted">
+                        <batch-progress :batch="batch"></batch-progress>
+                    </td>
 
-                    <td class="text-end table-fit">
-                        {{ formatDateIso(batch.createdAt).format("YYYY-MM-DD HH:mm:ss") }}
+                    <td data-label="Created" class="text-end table-fit text-muted">
+                        <time-ago :timestamp="formatDateIso(batch.createdAt).unix()"></time-ago>
                     </td>
                 </tr>
                 </tbody>

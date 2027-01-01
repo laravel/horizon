@@ -8,8 +8,11 @@ import Routes from './routes';
 import Alert from './components/Alert.vue';
 import SchemeToggler from './components/SchemeToggler.vue';
 import Poll from './components/Poll.vue';
+import TimeAgo from './components/TimeAgo.vue';
 
 const LOCALSTORAGE_AUTOLOAD_KEY = 'horizonAutoLoadsNewEntries';
+
+document.documentElement.classList.toggle('apple', /Mac|iPhone|iPad|iPod/.test(navigator.platform));
 
 let token = document.head.querySelector("meta[name='csrf-token']");
 
@@ -30,6 +33,7 @@ const app = createApp({
                 confirmationCancel: null,
             },
             autoLoadsNewEntries: localStorage[LOCALSTORAGE_AUTOLOAD_KEY] === '1',
+            navOpen: false,
         };
     },
 });
@@ -57,6 +61,7 @@ app.component('vue-json-pretty', VueJsonPretty);
 app.component('alert', Alert);
 app.component('scheme-toggler', SchemeToggler);
 app.component('poll', Poll);
+app.component('time-ago', TimeAgo);
 
 app.mixin(Base);
 

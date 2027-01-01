@@ -1,6 +1,8 @@
 <script type="text/ecmascript-6">
     import Chart from 'chart.js';
 
+    Chart.defaults.global.defaultFontFamily = getComputedStyle(document.body).fontFamily;
+
     export default {
         props: ['data'],
 
@@ -17,6 +19,7 @@
             this.chart = new Chart(this.context, {
                 type: 'line',
                 options: {
+                    maintainAspectRatio: false,
                     tooltips: {
                         intersect: false,
                     },
@@ -28,14 +31,18 @@
                             {
                                 ticks: {
                                     beginAtZero: true,
-                                     callback: (value, index, values) => {
+                                    fontColor: '#8b8d98',
+                                    maxTicksLimit: 6,
+                                    callback: (value, index, values) => {
                                         return this.data.datasets[0].label === "Seconds"
                                             ? `${value} secs`
                                             : value;
                                     },
                                 },
                                 gridLines: {
-                                    display: true
+                                    color: 'rgba(139, 141, 152, 0.2)',
+                                    drawBorder: false,
+                                    zeroLineColor: 'rgba(139, 141, 152, 0.2)',
                                 },
                                 beforeBuildTicks: function (scale) {
                                     var max = scale.chart.data.datasets[0].data.reduce((max, value) => value > max ? value : max)
@@ -46,18 +53,19 @@
                         ],
                         xAxes: [
                             {
-                                gridLines: {
-                                    display: true
-                                },
-                                afterTickToLabelConversion: function (data) {
-                                    var xLabels = data.ticks;
+                                ticks: {
+                                    autoSkipPadding: 64,
+                                    fontColor: '#8b8d98',
+                                    maxRotation: 0,
+                                    callback: (label, index, labels) => {
+                                        const [day, time] = label.split(', ');
 
-                                    xLabels.forEach(function (labels, i) {
-                                        if (i % 6 != 0 && (i + 1) != xLabels.length) {
-                                            xLabels[i] = '';
-                                        }
-                                    });
-                                }
+                                        return labels.every(other => other.startsWith(`${day},`)) ? time : label;
+                                    },
+                                },
+                                gridLines: {
+                                    display: false
+                                },
                             },
                         ]
                     }
@@ -69,7 +77,7 @@
 </script>
 
 <template>
-    <div style="position: relative;">
-        <canvas ref="canvas" height="120"></canvas>
+    <div style="position: relative; height: 18rem;">
+        <canvas ref="canvas"></canvas>
     </div>
 </template>

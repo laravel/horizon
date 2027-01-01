@@ -1,5 +1,13 @@
 <script type="text/ecmascript-6">
+    import BatchProgress from '@/components/BatchProgress.vue';
+    import BatchStatus from '@/components/BatchStatus.vue';
+
     export default {
+        components: {
+            BatchProgress,
+            BatchStatus,
+        },
+
         /**
          * The component's data.
          */
@@ -68,7 +76,10 @@
         <div class="card overflow-hidden">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <h2 class="h6 m-0" v-if="!ready">Batch Preview</h2>
-                <h2 class="h6 m-0" v-if="ready">{{batch.name || batch.id}}</h2>
+                <h2 class="h6 m-0" v-if="ready">
+                    {{batch.name || batch.id}}
+                    <batch-status class="ms-1" :batch="batch"></batch-status>
+                </h2>
 
                 <button class="btn btn-primary" v-if="failedJobs.length > 0" v-on:click.prevent="retry(batch.id)">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" class="icon" fill="currentColor" :class="{spin: retrying}">
@@ -88,20 +99,12 @@
             </div>
 
             <div class="card-body card-bg-secondary" v-if="ready">
+                <batch-progress class="mb-4" :batch="batch" legend></batch-progress>
+
                 <div class="row mb-2">
                     <div class="col-md-2 text-muted">ID</div>
                     <div class="col">
                         {{batch.id}}
-
-                        <small class="ms-1 badge badge-danger badge-sm" v-if="batch.failedJobs > 0 && batch.totalJobs - batch.pendingJobs < batch.totalJobs">
-                            Failures
-                        </small>
-                        <small class="ms-1 badge badge-success badge-sm" v-if="batch.totalJobs - batch.pendingJobs == batch.totalJobs">
-                            Finished
-                        </small>
-                        <small class="ms-1 badge badge-secondary badge-sm" v-if="batch.pendingJobs > 0 && !batch.failedJobs">
-                            Pending
-                        </small>
                     </div>
                 </div>
                 <div class="row mb-2" v-if="batch.name">
@@ -128,21 +131,9 @@
                     <div class="col-md-2 text-muted">Cancelled</div>
                     <div class="col">{{ formatDateIso(batch.cancelledAt).format('YYYY-MM-DD HH:mm:ss') }}</div>
                 </div>
-                <div class="row mb-2">
+                <div class="row">
                     <div class="col-md-2 text-muted">Total Jobs</div>
                     <div class="col">{{batch.totalJobs}}</div>
-                </div>
-                <div class="row mb-2">
-                    <div class="col-md-2 text-muted">Pending Jobs</div>
-                    <div class="col">{{batch.pendingJobs}}</div>
-                </div>
-                <div class="row mb-2">
-                    <div class="col-md-2 text-muted">Failed Jobs</div>
-                    <div class="col">{{batch.failedJobs}}</div>
-                </div>
-                <div class="row">
-                    <div class="col-md-2 text-muted">Processed Jobs<br><small>(Including Failed)</small></div>
-                    <div class="col">{{ (batch.processedJobs) }} ({{batch.progress}}%)</div>
                 </div>
             </div>
         </div>
@@ -152,7 +143,7 @@
                 <h2 class="h6 m-0">Failed Jobs</h2>
             </div>
 
-            <table class="table table-hover mb-0">
+            <table class="table table-hover table-stack mb-0">
                 <thead>
                 <tr>
                     <th>Job</th>
@@ -164,18 +155,18 @@
                 <tbody>
 
                 <tr v-for="failedJob in failedJobs">
-                    <td>
+                    <td class="table-main">
                         <router-link :title="failedJob.name" :to="{ name: 'failed-jobs-preview', params: { jobId: failedJob.id }}">
                             {{ jobBaseName(failedJob.name) }}
                         </router-link>
                     </td>
 
-                    <td class="text-end text-muted table-fit">
+                    <td data-label="Runtime" class="text-end text-muted table-fit">
                         <span>{{ failedJob.failed_at && failedJob.reserved_at ? String(( failedJob.failed_at - failedJob.reserved_at ).toFixed(2))+'s' : '-' }}</span>
                     </td>
 
-                    <td class="text-end text-muted table-fit">
-                        {{ readableTimestamp(failedJob.failed_at) }}
+                    <td data-label="Failed" class="text-end text-muted table-fit">
+                        <time-ago :timestamp="failedJob.failed_at"></time-ago>
                     </td>
                 </tr>
                 </tbody>

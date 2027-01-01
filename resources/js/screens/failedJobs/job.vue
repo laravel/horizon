@@ -143,7 +143,7 @@
                 <div class="row mb-2" v-if="job.payload.retry_of">
                     <div class="col-md-2 text-muted">Retry of ID</div>
                     <div class="col">
-                         <a :href="Horizon.basePath + '/failed/' + job.payload.retry_of">
+                         <a class="text-link" :href="Horizon.basePath + '/failed/' + job.payload.retry_of">
                             {{ job.payload.retry_of }}
                         </a>
                     </div>
@@ -155,7 +155,7 @@
                 <div class="row mb-2" v-if="prettyPrintJob(job.payload.data).batchId">
                     <div class="col-md-2 text-muted">Batch</div>
                     <div class="col">
-                        <router-link :to="{ name: 'batches-preview', params: { batchId: prettyPrintJob(job.payload.data).batchId }}">
+                        <router-link class="text-link" :to="{ name: 'batches-preview', params: { batchId: prettyPrintJob(job.payload.data).batchId }}">
                             {{ prettyPrintJob(job.payload.data).batchId }}
                         </router-link>
                     </div>
@@ -206,7 +206,7 @@
                 <h2 class="h6 m-0">Recent Retries</h2>
             </div>
 
-            <table class="table table-hover mb-0">
+            <table class="table table-hover table-stack mb-0">
                 <thead>
                 <tr>
                     <th>Status</th>
@@ -218,7 +218,7 @@
                 <tbody>
 
                 <tr v-for="retry in job.retried_by">
-                    <td>
+                    <td class="table-main">
                         <svg v-if="retry.status == 'completed'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="fill-success" style="width: 1.5rem; height: 1.5rem;">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
                         </svg>
@@ -235,14 +235,14 @@
                     </td>
 
                     <td class="table-fit">
-                        <a v-if="retry.status == 'failed'" :href="Horizon.basePath + '/failed/'+retry.id">
+                        <a class="text-link" v-if="retry.status == 'failed'" :href="Horizon.basePath + '/failed/'+retry.id">
                             {{ retry.id }}
                         </a>
                         <span v-else>{{ retry.id }}</span>
                     </td>
 
-                    <td class="text-end table-fit text-muted">
-                        {{readableTimestamp(retry.retried_at)}}
+                    <td data-label="Retried" class="text-end table-fit text-muted">
+                        <time-ago :timestamp="retry.retried_at"></time-ago>
                     </td>
                 </tr>
                 </tbody>

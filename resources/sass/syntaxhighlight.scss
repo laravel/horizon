@@ -38,6 +38,7 @@
     .vjs-key {
         color: #c3cbd3 !important;
         padding-right: 10px;
+        flex-shrink: 0;
     }
     .vjs-value {
         @extend .text-break;
