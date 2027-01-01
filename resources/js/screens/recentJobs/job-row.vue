@@ -1,11 +1,11 @@
 <template>
     <tr>
-        <td>
+        <td class="table-main">
             <router-link :title="job.name" :to="{ name: 'job-preview', params: { jobId: job.id, type: $route.params.type }}">
                 {{ jobBaseName(job.name) }}
             </router-link>
 
-            <small class="ms-1 badge bg-secondary badge-sm"
+            <small class="ms-1 badge badge-secondary"
                 :title="`Delayed for ${delayed}`"
                 v-if="delayed && (job.status == 'reserved' || job.status == 'pending')">
                 Delayed
@@ -22,15 +22,15 @@
             </small>
         </td>
 
-        <td class="table-fit text-muted">
+        <td data-label="Queued" class="table-fit text-muted">
             {{ readableTimestamp(job.payload.pushedAt) }}
         </td>
 
-        <td v-if="$route.params.type=='completed' || $route.params.type=='silenced'" class="table-fit text-muted">
+        <td data-label="Completed" v-if="$route.params.type=='completed' || $route.params.type=='silenced'" class="table-fit text-muted">
             {{ readableTimestamp(job.completed_at) }}
         </td>
 
-        <td v-if="$route.params.type=='completed' || $route.params.type=='silenced'" class="table-fit text-end text-muted">
+        <td data-label="Runtime" v-if="$route.params.type=='completed' || $route.params.type=='silenced'" class="table-fit text-end text-muted">
             <span>{{ job.completed_at ? (job.completed_at - job.reserved_at).toFixed(2)+'s' : '-' }}</span>
         </td>
     </tr>

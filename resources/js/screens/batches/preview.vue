@@ -93,13 +93,13 @@
                     <div class="col">
                         {{batch.id}}
 
-                        <small class="ms-1 badge badge-danger badge-sm" v-if="batch.failedJobs > 0 && batch.totalJobs - batch.pendingJobs < batch.totalJobs">
+                        <small class="ms-1 badge badge-danger" v-if="batch.failedJobs > 0 && batch.totalJobs - batch.pendingJobs < batch.totalJobs">
                             Failures
                         </small>
-                        <small class="ms-1 badge badge-success badge-sm" v-if="batch.totalJobs - batch.pendingJobs == batch.totalJobs">
+                        <small class="ms-1 badge badge-success" v-if="batch.totalJobs - batch.pendingJobs == batch.totalJobs">
                             Finished
                         </small>
-                        <small class="ms-1 badge badge-secondary badge-sm" v-if="batch.pendingJobs > 0 && !batch.failedJobs">
+                        <small class="ms-1 badge badge-secondary" v-if="batch.pendingJobs > 0 && !batch.failedJobs">
                             Pending
                         </small>
                     </div>
@@ -152,7 +152,7 @@
                 <h2 class="h6 m-0">Failed Jobs</h2>
             </div>
 
-            <table class="table table-hover mb-0">
+            <table class="table table-hover table-stack mb-0">
                 <thead>
                 <tr>
                     <th>Job</th>
@@ -164,17 +164,17 @@
                 <tbody>
 
                 <tr v-for="failedJob in failedJobs">
-                    <td>
+                    <td class="table-main">
                         <router-link :title="failedJob.name" :to="{ name: 'failed-jobs-preview', params: { jobId: failedJob.id }}">
                             {{ jobBaseName(failedJob.name) }}
                         </router-link>
                     </td>
 
-                    <td class="text-end text-muted table-fit">
+                    <td data-label="Runtime" class="text-end text-muted table-fit">
                         <span>{{ failedJob.failed_at && failedJob.reserved_at ? String(( failedJob.failed_at - failedJob.reserved_at ).toFixed(2))+'s' : '-' }}</span>
                     </td>
 
-                    <td class="text-end text-muted table-fit">
+                    <td data-label="Failed" class="text-end text-muted table-fit">
                         {{ readableTimestamp(failedJob.failed_at) }}
                     </td>
                 </tr>

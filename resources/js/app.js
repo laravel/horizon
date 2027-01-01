@@ -30,6 +30,7 @@ const app = createApp({
                 confirmationCancel: null,
             },
             autoLoadsNewEntries: localStorage[LOCALSTORAGE_AUTOLOAD_KEY] === '1',
+            navOpen: false,
         };
     },
 });

@@ -1,11 +1,11 @@
 <template>
     <tr>
-        <td>
+        <td class="table-main">
             <router-link :title="job.name" :to="{ name: 'job-preview', params: { jobId: job.id, type: $parent.type }}">
                 {{ jobBaseName(job.name) }}
             </router-link>
 
-            <small class="ms-1 badge bg-secondary badge-sm" :title="`Delayed for ${delayed}`"
+            <small class="ms-1 badge badge-secondary" :title="`Delayed for ${delayed}`"
                    v-if="delayed && (job.status == 'reserved' || job.status == 'pending')">
                 Delayed
             </small>
@@ -21,19 +21,19 @@
             </small>
         </td>
 
-        <td class="table-fit text-muted">
+        <td data-label="Queued" class="table-fit text-muted">
             {{ readableTimestamp(job.payload.pushedAt) }}
         </td>
 
-        <td v-if="$parent.type == 'jobs'" class="table-fit text-muted">
+        <td data-label="Completed" v-if="$parent.type == 'jobs'" class="table-fit text-muted">
             {{ job.completed_at ? readableTimestamp(job.completed_at) : '-' }}
         </td>
 
-        <td v-if="$parent.type == 'jobs'" class="table-fit text-muted">
+        <td data-label="Runtime" v-if="$parent.type == 'jobs'" class="table-fit text-muted">
             <span>{{ job.completed_at ? (job.completed_at - job.reserved_at).toFixed(2)+'s' : '-' }}</span>
         </td>
 
-        <td v-if="$parent.type == 'failed'" class="table-fit text-muted">
+        <td data-label="Failed" v-if="$parent.type == 'failed'" class="table-fit text-muted">
             {{ readableTimestamp(job.failed_at) }}
         </td>
     </tr>

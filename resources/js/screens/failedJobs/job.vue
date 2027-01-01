@@ -206,7 +206,7 @@
                 <h2 class="h6 m-0">Recent Retries</h2>
             </div>
 
-            <table class="table table-hover mb-0">
+            <table class="table table-hover table-stack mb-0">
                 <thead>
                 <tr>
                     <th>Status</th>
@@ -218,7 +218,7 @@
                 <tbody>
 
                 <tr v-for="retry in job.retried_by">
-                    <td>
+                    <td class="table-main">
                         <svg v-if="retry.status == 'completed'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="fill-success" style="width: 1.5rem; height: 1.5rem;">
                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
                         </svg>
@@ -241,7 +241,7 @@
                         <span v-else>{{ retry.id }}</span>
                     </td>
 
-                    <td class="text-end table-fit text-muted">
+                    <td data-label="Retried" class="text-end table-fit text-muted">
                         {{readableTimestamp(retry.retried_at)}}
                     </td>
                 </tr>

@@ -228,7 +228,7 @@
                 <span>There aren't any failed jobs.</span>
             </div>
 
-            <table v-if="ready && jobs.length > 0" class="table table-hover mb-0">
+            <table v-if="ready && jobs.length > 0" class="table table-hover table-stack mb-0">
                 <thead>
                 <tr>
                     <th>Job</th>
@@ -248,10 +248,10 @@
                 </tr>
 
                 <tr v-for="job in jobs" :key="job.id">
-                    <td>
+                    <td class="table-main">
                         <router-link :title="job.name" :to="{ name: 'failed-jobs-preview', params: { jobId: job.id }}">{{ jobBaseName(job.name) }}</router-link>
 
-                        <small class="ms-1 badge bg-secondary badge-sm"
+                        <small class="ms-1 badge badge-secondary"
                                :title="retriedJobTooltip(job)"
                                v-if="wasRetried(job)">
                             Retried
@@ -274,11 +274,11 @@
                         </small>
                     </td>
 
-                    <td class="table-fit text-muted text-end">
+                    <td data-label="Runtime" class="table-fit text-muted text-end">
                         <span>{{ job.failed_at ? String((job.failed_at - job.reserved_at).toFixed(2))+'s' : '-' }}</span>
                     </td>
 
-                    <td class="table-fit text-muted">
+                    <td data-label="Failed" class="table-fit text-muted">
                         {{ readableTimestamp(job.failed_at) }}
                     </td>
 

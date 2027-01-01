@@ -204,7 +204,7 @@
                 <span>There aren't any batches.</span>
             </div>
 
-            <table v-if="ready && batches.length > 0" class="table table-hover mb-0">
+            <table v-if="ready && batches.length > 0" class="table table-hover table-stack mb-0">
                 <thead>
                 <tr>
                     <th>Batch</th>
@@ -225,29 +225,29 @@
                 </tr>
 
                 <tr v-for="batch in batches" :key="batch.id">
-                    <td>
+                    <td class="table-main">
                         <router-link :title="batch.id" :to="{ name: 'batches-preview', params: { batchId: batch.id }}">
                             {{ batch.name || batch.id }}
                         </router-link>
                     </td>
                     <td>
-                        <small class="badge badge-danger badge-sm" v-if="!batch.cancelledAt && batch.failedJobs > 0 && batch.totalJobs - batch.pendingJobs < batch.totalJobs">
+                        <small class="badge badge-danger" v-if="!batch.cancelledAt && batch.failedJobs > 0 && batch.totalJobs - batch.pendingJobs < batch.totalJobs">
                             Failures
                         </small>
-                        <small class="badge badge-success badge-sm" v-if="!batch.cancelledAt && batch.totalJobs - batch.pendingJobs == batch.totalJobs">
+                        <small class="badge badge-success" v-if="!batch.cancelledAt && batch.totalJobs - batch.pendingJobs == batch.totalJobs">
                             Finished
                         </small>
-                        <small class="badge badge-secondary badge-sm" v-if="!batch.cancelledAt && batch.pendingJobs > 0 && !batch.failedJobs">
+                        <small class="badge badge-secondary" v-if="!batch.cancelledAt && batch.pendingJobs > 0 && !batch.failedJobs">
                             Pending
                         </small>
-                        <small class="badge badge-warning badge-sm" v-if="batch.cancelledAt">
+                        <small class="badge badge-warning" v-if="batch.cancelledAt">
                             Cancelled
                         </small>
                     </td>
-                    <td class="text-end text-muted">{{ batch.totalJobs }}</td>
-                    <td class="text-end text-muted">{{ batch.progress }}%</td>
+                    <td data-label="Size" class="text-end text-muted">{{ batch.totalJobs }}</td>
+                    <td data-label="Completion" class="text-end text-muted">{{ batch.progress }}%</td>
 
-                    <td class="text-end table-fit">
+                    <td data-label="Created" class="text-end table-fit text-muted">
                         {{ formatDateIso(batch.createdAt).format("YYYY-MM-DD HH:mm:ss") }}
                     </td>
                 </tr>

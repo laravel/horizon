@@ -21,7 +21,7 @@
 </script>
 
 <template>
-    <div class="table-responsive">
+    <div>
         <table class="table mb-0">
             <tbody>
             <tr v-for="line in lines">
