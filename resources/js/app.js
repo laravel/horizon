@@ -12,6 +12,8 @@ import TimeAgo from './components/TimeAgo.vue';
 
 const LOCALSTORAGE_AUTOLOAD_KEY = 'horizonAutoLoadsNewEntries';
 
+document.documentElement.classList.toggle('apple', /Mac|iPhone|iPad|iPod/.test(navigator.platform));
+
 let token = document.head.querySelector("meta[name='csrf-token']");
 
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
