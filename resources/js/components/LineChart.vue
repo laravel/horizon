@@ -57,6 +57,11 @@
                                     autoSkipPadding: 64,
                                     fontColor: '#8b8d98',
                                     maxRotation: 0,
+                                    callback: (label, index, labels) => {
+                                        const [day, time] = label.split(', ');
+
+                                        return labels.every(other => other.startsWith(`${day},`)) ? time : label;
+                                    },
                                 },
                                 gridLines: {
                                     display: false

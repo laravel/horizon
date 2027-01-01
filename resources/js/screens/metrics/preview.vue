@@ -57,7 +57,7 @@
             prepareData(data) {
                 return Object.values(this.groupBy(data.map(value => ({
                     ...value,
-                    time: this.formatDate(value.time).format("MMM-D hh:mmA"),
+                    time: this.formatDate(value.time).format("MMM D, h:mm A"),
                 })), 'time')).map(value => value.reduce((sum, value) => ({
                     runtime: parseFloat(sum.runtime) + parseFloat(value.runtime),
                     throughput: parseInt(sum.throughput) + parseInt(value.throughput),
