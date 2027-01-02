@@ -134,6 +134,7 @@ abstract class IntegrationTest extends TestCase
     protected function getEnvironmentSetUp($app)
     {
         $app['config']->set('queue.default', 'redis');
+        $app['config']->set('horizon.memory_limit', 512);
 
         RedisClusterHelper::configure($app);
 
